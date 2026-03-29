@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VidMetrics — Video Data Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f4f6f8;
+  --white: #ffffff;
+  --sidebar: #ffffff;
+  --border: #e8ebef;
+  --border2: #d0d5de;
+  --text: #1a1d23;
+  --muted: #8a93a6;
+  --accent: #7cce2b;
+  --accent-dark: #5fa81f;
+  --accent-bg: rgba(124,206,43,0.10);
+  --accent-border: rgba(124,206,43,0.25);
+  --blue: #3b82f6;
+  --blue-bg: rgba(59,130,246,0.09);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.09);
+  --orange: #f59e0b;
+  --orange-bg: rgba(245,158,11,0.09);
+  --shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 24px rgba(0,0,0,0.10);
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; font-size: 14px; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px; min-height: 100vh; background: var(--sidebar);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; z-index: 200;
+}
+.logo-wrap { padding: 20px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.logo-icon svg { width: 18px; height: 18px; fill: white; }
+.logo-name { font-size: 15px; font-weight: 800; letter-spacing: -0.4px; }
+.logo-name span { color: var(--accent); }
+
+.nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.nav-label { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); padding: 10px 8px 5px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; color: var(--muted);
+  cursor: pointer; transition: all 0.15s; border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent-bg); color: var(--accent-dark); font-weight: 600; }
+.nav-item.active svg { color: var(--accent); }
+
+.sidebar-bottom { padding: 14px; border-top: 1px solid var(--border); }
+.sync-info { background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: var(--radius-sm); padding: 10px 12px; }
+.sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.sync-text { font-size: 11px; color: var(--accent-dark); font-weight: 600; }
+.sync-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* ── MAIN ── */
+.main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── TOPBAR ── */
+.topbar {
+  height: 60px; background: var(--white); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; position: sticky; top: 0; z-index: 100;
+}
+.topbar-title { font-size: 16px; font-weight: 700; }
+.topbar-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--radius-sm); font-family: var(--font);
+  font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(124,206,43,0.35); }
+.btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--muted); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
+.btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+.btn-icon svg { width: 14px; height: 14px; }
+.btn-danger { background: transparent; border: 1px solid rgba(239,68,68,0.3); color: var(--red); }
+.btn-danger:hover { background: var(--red-bg); }
+
+/* ── PAGES ── */
+.page { display: none; padding: 28px; animation: fadeIn 0.2s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── STAT CARDS ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.stat-accent { position: absolute; top: 0; right: 0; width: 56px; height: 56px; border-radius: 0 0 0 100%; opacity: 0.08; }
+.stat-accent.green { background: var(--accent); }
+.stat-accent.blue { background: var(--blue); }
+.stat-accent.orange { background: var(--orange); }
+.stat-accent.red { background: var(--red); }
+.stat-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.stat-icon svg { width: 18px; height: 18px; }
+.stat-icon.green { background: var(--accent-bg); color: var(--accent-dark); }
+.stat-icon.blue { background: var(--blue-bg); color: var(--blue); }
+.stat-icon.orange { background: var(--orange-bg); color: var(--orange); }
+.stat-icon.red { background: var(--red-bg); color: var(--red); }
+.stat-label { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+.stat-value { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 4px 0; }
+.stat-delta { font-size: 11px; color: var(--muted); }
+.stat-delta.up { color: var(--accent-dark); }
+.stat-delta.dn { color: var(--red); }
+
+/* ── CARD ── */
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 14px; font-weight: 700; }
+.card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ── VIDEO GRID ── */
+.video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 16px; padding: 20px; }
+.video-card {
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+  background: var(--white); transition: box-shadow 0.2s, transform 0.2s;
+}
+.video-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.video-thumb {
+  height: 160px; background: linear-gradient(135deg, #1a1d23, #2d3748);
+  position: relative; display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.video-thumb-img { width: 100%; height: 100%; object-fit: cover; }
+.video-play-icon {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(255,255,255,0.15); backdrop-filter: blur(4px);
+  border: 2px solid rgba(255,255,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+}
+.video-play-icon svg { width: 20px; height: 20px; fill: white; margin-left: 3px; }
+.video-platform-tag {
+  position: absolute; top: 10px; left: 10px;
+  padding: 3px 8px; border-radius: 20px; font-size: 10px; font-weight: 700;
+  backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2);
+}
+.platform-yt { background: rgba(255,0,0,0.7); color: #fff; }
+.platform-ig { background: rgba(225,48,108,0.7); color: #fff; }
+.platform-tt { background: rgba(0,0,0,0.7); color: #fff; }
+.platform-tw { background: rgba(29,161,242,0.7); color: #fff; }
+.platform-fb { background: rgba(24,119,242,0.7); color: #fff; }
+.platform-other { background: rgba(100,100,100,0.7); color: #fff; }
+.video-duration {
+  position: absolute; bottom: 10px; right: 10px;
+  background: rgba(0,0,0,0.7); color: #fff; font-size: 10px; font-weight: 600;
+  padding: 2px 6px; border-radius: 4px;
+}
+.video-info { padding: 14px; }
+.video-title { font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.video-meta { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.video-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.video-stat { text-align: center; padding: 6px; background: var(--bg); border-radius: var(--radius-sm); }
+.video-stat-val { font-size: 13px; font-weight: 700; }
+.video-stat-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+.video-stat.views .video-stat-val { color: var(--blue); }
+.video-stat.likes .video-stat-val { color: var(--red); }
+.video-stat.eng .video-stat-val { color: var(--accent-dark); }
+.video-actions { display: flex; gap: 6px; }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 10px 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--border); }
+td { padding: 13px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(124,206,43,0.02); }
+
+/* ── BADGE ── */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge-green { background: var(--accent-bg); color: var(--accent-dark); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); }
+.badge-orange { background: var(--orange-bg); color: var(--orange); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-gray { background: var(--bg); color: var(--muted); }
+
+/* ── FILTERS ── */
+.filters-row { display: flex; align-items: center; gap: 8px; padding: 0 0 20px; flex-wrap: wrap; }
+.pill { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--white); color: var(--muted); transition: all 0.15s; }
+.pill:hover { border-color: var(--accent); color: var(--accent-dark); }
+.pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.spacer { flex: 1; }
+.search-wrap { position: relative; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--muted); pointer-events: none; }
+.search-input { padding: 7px 12px 7px 32px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font); font-size: 12px; background: var(--white); color: var(--text); outline: none; width: 200px; transition: border-color 0.15s; }
+.search-input:focus { border-color: var(--accent); }
+
+/* ── MODAL ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(15,20,30,0.5); backdrop-filter: blur(3px); z-index: 500; align-items: center; justify-content: center; }
+.overlay.open { display: flex; }
+.modal { background: var(--white); border-radius: 16px; width: 560px; max-width: 96vw; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.2); }
+.modal-head { padding: 22px 24px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; }
+.modal-title { font-size: 17px; font-weight: 800; }
+.modal-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.modal-close { width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; flex-shrink: 0; transition: all 0.15s; }
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+.modal-body { padding: 20px 24px; }
+.modal-foot { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ── FORM ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-full { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text); }
+.form-input, .form-select, .form-textarea {
+  padding: 9px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  font-family: var(--font); font-size: 13px; color: var(--text); background: var(--white);
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s; width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.form-select option { background: var(--white); }
+.form-textarea { resize: vertical; min-height: 70px; }
+.form-section { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--border); }
+
+/* ── THUMB UPLOAD ── */
+.thumb-upload {
+  border: 2px dashed var(--border2); border-radius: var(--radius); padding: 24px;
+  text-align: center; cursor: pointer; transition: all 0.15s; position: relative;
+}
+.thumb-upload:hover { border-color: var(--accent); background: var(--accent-bg); }
+.thumb-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.thumb-upload-icon { font-size: 28px; margin-bottom: 6px; }
+.thumb-upload-text { font-size: 13px; font-weight: 600; color: var(--muted); }
+.thumb-upload-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.thumb-preview { width: 100%; height: 120px; object-fit: cover; border-radius: var(--radius-sm); display: none; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 64px 24px; color: var(--muted); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+.empty-text { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+.empty-sub { font-size: 12px; }
+
+/* ── PROGRESS BAR ── */
+.progress { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; width: 120px; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  background: var(--text); color: #fff; border-radius: var(--radius);
+  padding: 12px 18px; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: var(--shadow-md);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success .t-dot { color: var(--accent); }
+.toast.error .t-dot { color: var(--red); }
+
+/* ── INFLUENCER CARDS ── */
+.inf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 16px; padding: 20px; }
+.inf-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; background: var(--white); transition: box-shadow 0.2s; }
+.inf-card:hover { box-shadow: var(--shadow-md); }
+.inf-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--blue)); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: white; margin-bottom: 10px; }
+.inf-name { font-size: 14px; font-weight: 700; }
+.inf-handle { font-size: 11px; color: var(--muted); }
+.inf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.inf-stat { padding: 8px; background: var(--bg); border-radius: var(--radius-sm); }
+.inf-stat-val { font-size: 14px; font-weight: 800; }
+.inf-stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; }
+
+/* ── EDIT INLINE ── */
+.editable { cursor: pointer; border-bottom: 1px dashed transparent; transition: border-color 0.15s; }
+.editable:hover { border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+    <div class="logo-name">Vid<span>Metrics</span></div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-label">Main</div>
+    <button class="nav-item active" data-page="home" onclick="nav('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Home
+    </button>
+    <div class="nav-label">Data Entry</div>
+    <button class="nav-item" data-page="videos" onclick="nav('videos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Videos
+    </button>
+    <button class="nav-item" data-page="campaigns" onclick="nav('campaigns')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Campaigns
+    </button>
+    <button class="nav-item" data-page="influencers" onclick="nav('influencers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Influencers
+    </button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="sync-info">
+      <div><span class="sync-dot"></span><span class="sync-text">Live Sync</span></div>
+      <div class="sync-sub">Data auto-saves to Sponsorlytics</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Home</div>
+      <div class="topbar-sub" id="topbar-sub">All uploaded videos and their performance</div>
+    </div>
+    <div class="topbar-right" id="topbar-actions"></div>
+  </div>
+
+  <!-- ══════ HOME PAGE ══════ -->
+  <div class="page active" id="page-home">
+    <div class="stats-grid" id="home-stats">
+      <div class="stat-card">
+        <div class="stat-accent green"></div>
+        <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="stat-label">Total Videos</div>
+        <div class="stat-value" id="s-videos">0</div>
+        <div class="stat-delta" id="s-videos-d">across all platforms</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-accent blue"></div>
+        <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="stat-label">Total Views</div>
+        <div class="stat-value" id="s-views">0</div>
+        <div class="stat-delta" id="s-views-d">cumulative</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-accent red"></div>
+        <div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <div class="stat-label">Total Likes</div>
+        <div class="stat-value" id="s-likes">0</div>
+        <div class="stat-delta">across all videos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-accent orange"></div>
+        <div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="stat-label">Avg Engagement</div>
+        <div class="stat-value" id="s-eng">0%</div>
+        <div class="stat-delta">likes+comments / views</div>
+      </div>
+    </div>
+
+    <!-- video grid -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Video Library</div>
+          <div class="card-sub">Click a card to edit metrics inline</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" id="home-search" placeholder="Search videos..." oninput="renderHome()"/>
+          </div>
+          <div class="filters-row" style="padding:0;gap:6px">
+            <button class="pill active" onclick="setPlatFilter('all',this)">All</button>
+            <button class="pill" onclick="setPlatFilter('YouTube',this)">YT</button>
+            <button class="pill" onclick="setPlatFilter('Instagram',this)">IG</button>
+            <button class="pill" onclick="setPlatFilter('TikTok',this)">TT</button>
+          </div>
+        </div>
+      </div>
+      <div class="video-grid" id="home-grid"></div>
+    </div>
+  </div>
+
+  <!-- ══════ VIDEOS PAGE ══════ -->
+  <div class="page" id="page-videos">
+    <div class="filters-row">
+      <button class="pill active" onclick="setVidFilter('all',this)">All</button>
+      <button class="pill" onclick="setVidFilter('YouTube',this)">YouTube</button>
+      <button class="pill" onclick="setVidFilter('Instagram',this)">Instagram</button>
+      <button class="pill" onclick="setVidFilter('TikTok',this)">TikTok</button>
+      <button class="pill" onclick="setVidFilter('Twitter',this)">Twitter</button>
+      <div class="spacer"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="vid-search" placeholder="Search..." oninput="renderVideos()"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Title</th><th>Platform</th><th>Influencer</th><th>Campaign</th>
+            <th>Views</th><th>Likes</th><th>Comments</th><th>Engagement</th><th>Revenue</th><th>Date</th><th></th>
+          </tr></thead>
+          <tbody id="vid-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ CAMPAIGNS PAGE ══════ -->
+  <div class="page" id="page-campaigns">
+    <div class="filters-row">
+      <button class="pill active" onclick="setCamFilter('all',this)">All</button>
+      <button class="pill" onclick="setCamFilter('Active',this)">Active</button>
+      <button class="pill" onclick="setCamFilter('Completed',this)">Completed</button>
+      <button class="pill" onclick="setCamFilter('Paused',this)">Paused</button>
+      <div class="spacer"></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Campaign</th><th>Brand</th><th>Status</th><th>Budget</th><th>Spent</th><th>Revenue</th><th>ROI</th><th>Progress</th><th></th>
+          </tr></thead>
+          <tbody id="cam-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ INFLUENCERS PAGE ══════ -->
+  <div class="page" id="page-influencers">
+    <div class="filters-row">
+      <button class="pill active" onclick="setInfFilter('all',this)">All Platforms</button>
+      <button class="pill" onclick="setInfFilter('YouTube',this)">YouTube</button>
+      <button class="pill" onclick="setInfFilter('Instagram',this)">Instagram</button>
+      <button class="pill" onclick="setInfFilter('TikTok',this)">TikTok</button>
+      <div class="spacer"></div>
+    </div>
+    <div class="inf-grid" id="inf-grid"></div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ══════ MODAL: UPLOAD VIDEO ══════ -->
+<div class="overlay" id="modal-video">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="video-modal-title">Upload Video</div>
+        <div class="modal-sub">Enter video metrics manually from any platform</div>
+      </div>
+      <div class="modal-close" onclick="closeModal('modal-video')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+
+        <!-- Thumbnail -->
+        <div class="form-group form-full">
+          <label class="form-label">Thumbnail</label>
+          <div class="thumb-upload" id="thumb-drop">
+            <input type="file" accept="image/*" id="thumb-file" onchange="previewThumb(this)"/>
+            <img id="thumb-preview" class="thumb-preview" alt="preview"/>
+            <div id="thumb-placeholder">
+              <div class="thumb-upload-icon">🎬</div>
+              <div class="thumb-upload-text">Click to upload thumbnail</div>
+              <div class="thumb-upload-sub">PNG, JPG, GIF — optional</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group form-full">
+          <label class="form-label">Video Title *</label>
+          <input class="form-input" id="v-title" placeholder="e.g. Nike Summer Campaign Review"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Platform *</label>
+          <select class="form-select" id="v-platform">
+            <option value="">Select platform</option>
+            <option>YouTube</option>
+            <option>Instagram</option>
+            <option>TikTok</option>
+            <option>Twitter</option>
+            <option>Facebook</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Video URL</label>
+          <input class="form-input" id="v-url" placeholder="https://youtube.com/watch?v=..."/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Linked Campaign</label>
+          <select class="form-select" id="v-campaign"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Linked Influencer</label>
+          <select class="form-select" id="v-influencer"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Publish Date</label>
+          <input class="form-input" type="date" id="v-date"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Duration (mm:ss)</label>
+          <input class="form-input" id="v-dur" placeholder="e.g. 08:34"/>
+        </div>
+
+        <div class="form-section">Performance Metrics</div>
+
+        <div class="form-group">
+          <label class="form-label">Views</label>
+          <input class="form-input" type="number" id="v-views" placeholder="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Likes</label>
+          <input class="form-input" type="number" id="v-likes" placeholder="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comments</label>
+          <input class="form-input" type="number" id="v-comments" placeholder="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Shares</label>
+          <input class="form-input" type="number" id="v-shares" placeholder="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Watch Time (hours)</label>
+          <input class="form-input" type="number" id="v-watch" placeholder="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Revenue Attributed ($)</label>
+          <input class="form-input" type="number" id="v-rev" placeholder="0" min="0"/>
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-video')">Cancel</button>
+      <button class="btn btn-primary" id="video-save-btn" onclick="saveVideo()">Upload Video</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: CAMPAIGN ══════ -->
+<div class="overlay" id="modal-campaign">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="cam-modal-title">New Campaign</div>
+        <div class="modal-sub">Create a sponsorship campaign</div>
+      </div>
+      <div class="modal-close" onclick="closeModal('modal-campaign')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label">Campaign Name *</label>
+          <input class="form-input" id="c-name" placeholder="e.g. Summer Boost 2024"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand *</label>
+          <input class="form-input" id="c-brand" placeholder="e.g. Nike"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="c-status">
+            <option>Active</option><option>Paused</option><option>Completed</option><option>Draft</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Budget ($)</label>
+          <input class="form-input" type="number" id="c-budget" placeholder="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount Spent ($)</label>
+          <input class="form-input" type="number" id="c-spent" placeholder="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Revenue Generated ($)</label>
+          <input class="form-input" type="number" id="c-rev" placeholder="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Start Date</label>
+          <input class="form-input" type="date" id="c-start"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Date</label>
+          <input class="form-input" type="date" id="c-end"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-campaign')">Cancel</button>
+      <button class="btn btn-primary" id="cam-save-btn" onclick="saveCampaign()">Create Campaign</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: INFLUENCER ══════ -->
+<div class="overlay" id="modal-influencer">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="inf-modal-title">Add Influencer</div>
+        <div class="modal-sub">Track influencer across platforms</div>
+      </div>
+      <div class="modal-close" onclick="closeModal('modal-influencer')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label">Full Name *</label>
+          <input class="form-input" id="i-name" placeholder="e.g. Sarah Johnson"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Handle</label>
+          <input class="form-input" id="i-handle" placeholder="@username"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Platform *</label>
+          <select class="form-select" id="i-platform">
+            <option value="">Select</option>
+            <option>YouTube</option><option>Instagram</option><option>TikTok</option><option>Twitter</option><option>Facebook</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Followers</label>
+          <input class="form-input" type="number" id="i-followers" placeholder="120000"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Avg Views / Video</label>
+          <input class="form-input" type="number" id="i-avgviews" placeholder="50000"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Engagement Rate (%)</label>
+          <input class="form-input" type="number" step="0.1" id="i-eng" placeholder="5.4"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Revenue ($)</label>
+          <input class="form-input" type="number" id="i-rev" placeholder="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Niche / Category</label>
+          <input class="form-input" id="i-niche" placeholder="Tech, Fitness, Beauty…"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="i-status">
+            <option>Active</option><option>Inactive</option><option>Negotiating</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Campaigns Count</label>
+          <input class="form-input" type="number" id="i-cams" placeholder="0"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-influencer')">Cancel</button>
+      <button class="btn btn-primary" id="inf-save-btn" onclick="saveInfluencer()">Add Influencer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: EDIT VIDEO ══════ -->
+<div class="overlay" id="modal-edit">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Edit Video Metrics</div>
+        <div class="modal-sub" id="edit-sub">Update views, likes and engagement</div>
+      </div>
+      <div class="modal-close" onclick="closeModal('modal-edit')">✕</div>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id"/>
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label">Video Title</label>
+          <input class="form-input" id="e-title"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Platform</label>
+          <select class="form-select" id="e-platform">
+            <option>YouTube</option><option>Instagram</option><option>TikTok</option><option>Twitter</option><option>Facebook</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Linked Campaign</label>
+          <select class="form-select" id="e-campaign"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Linked Influencer</label>
+          <select class="form-select" id="e-influencer"></select>
+        </div>
+        <div class="form-section">Update Metrics</div>
+        <div class="form-group">
+          <label class="form-label">Views</label>
+          <input class="form-input" type="number" id="e-views"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Likes</label>
+          <input class="form-input" type="number" id="e-likes"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comments</label>
+          <input class="form-input" type="number" id="e-comments"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Shares</label>
+          <input class="form-input" type="number" id="e-shares"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Watch Time (hrs)</label>
+          <input class="form-input" type="number" id="e-watch"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Revenue ($)</label>
+          <input class="form-input" type="number" id="e-rev"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit')">Cancel</button>
+      <button class="btn btn-primary" onclick="updateVideo()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="t-dot">●</span><span id="toast-msg">Saved</span></div>
+
+<script>
+// ═══════════════════════════════
+//  STATE
+// ═══════════════════════════════
+let DB = { videos: [], campaigns: [], influencers: [] };
+let homeFilter = 'all', vidFilter = 'all', camFilter = 'all', infFilter = 'all';
+
+function persist() {
+  localStorage.setItem('vidmetrics_data', JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    summary: buildSummary(),
+    ...DB
+  }));
+}
+function load() {
+  try {
+    const d = localStorage.getItem('vidmetrics_data');
+    if (d) { const p = JSON.parse(d); DB.videos = p.videos||[]; DB.campaigns = p.campaigns||[]; DB.influencers = p.influencers||[]; }
+  } catch(e) {}
+}
+function buildSummary() {
+  const totalRevenue = DB.campaigns.reduce((s,c)=>s+(Number(c.revenue)||0),0);
+  const activeCampaigns = DB.campaigns.filter(c=>c.status==='Active').length;
+  const avgROI = DB.campaigns.length ? Math.round(DB.campaigns.reduce((s,c)=>s+(Number(c.roi)||0),0)/DB.campaigns.length) : 0;
+  const avgEng = DB.videos.length ? parseFloat((DB.videos.reduce((s,v)=>s+eng(v),0)/DB.videos.length).toFixed(1)) : 0;
+  const trafficSources = (() => {
+    const c={}; DB.videos.forEach(v=>{ c[v.platform]=(c[v.platform]||0)+1; });
+    const t=Object.values(c).reduce((s,n)=>s+n,0)||1;
+    return Object.entries(c).map(([platform,count])=>({platform,count,percent:Math.round(count/t*100)}));
+  })();
+  return {totalRevenue,activeCampaigns,avgROI,avgEngagement:avgEng,trafficSources,
+    influencerPerformance: DB.influencers.map(i=>({name:i.name,revenue:i.revenue,engagement:i.engagement}))};
+}
+
+// ═══════════════════════════════
+//  HELPERS
+// ═══════════════════════════════
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function fmt(n) { n=Number(n)||0; if(n>=1e6) return (n/1e6).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1)+'K'; return n.toLocaleString(); }
+function fmtMoney(n) { n=Number(n)||0; return '$'+n.toLocaleString(); }
+function eng(v) { const views=Number(v.views)||1; return parseFloat(((Number(v.likes)+Number(v.comments))/views*100).toFixed(2)); }
+function platClass(p) { const m={YouTube:'platform-yt',Instagram:'platform-ig',TikTok:'platform-tt',Twitter:'platform-tw',Facebook:'platform-fb'}; return m[p]||'platform-other'; }
+
+function statusBadge(s) {
+  const m={Active:'badge-green',Completed:'badge-blue',Paused:'badge-orange',Draft:'badge-gray',Inactive:'badge-gray',Negotiating:'badge-orange'};
+  return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;
+}
+function toast(msg, type='success') {
+  const t=document.getElementById('toast'), m=document.getElementById('toast-msg');
+  t.className='toast '+type; m.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ═══════════════════════════════
+//  NAV
+// ═══════════════════════════════
+const pageInfo = {
+  home: { title:'Home', sub:'All uploaded videos and their performance' },
+  videos: { title:'Videos', sub:'Full list — add, edit, or delete video entries' },
+  campaigns: { title:'Campaigns', sub:'Manage sponsorship campaigns and budgets' },
+  influencers: { title:'Influencers', sub:'Track influencer performance across platforms' }
+};
+const addBtns = {
+  home: { label:'+ Upload Video', fn:"openVideoModal()" },
+  videos: { label:'+ Upload Video', fn:"openVideoModal()" },
+  campaigns: { label:'+ New Campaign', fn:"openCamModal()" },
+  influencers: { label:'+ Add Influencer', fn:"openInfModal()" }
+};
+
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  document.getElementById('topbar-title').textContent = pageInfo[page].title;
+  document.getElementById('topbar-sub').textContent = pageInfo[page].sub;
+
+  const ab = addBtns[page];
+  document.getElementById('topbar-actions').innerHTML = ab
+    ? `<button class="btn btn-primary" onclick="${ab.fn}">${ab.label}</button>` : '';
+
+  if(page==='home') renderHome();
+  if(page==='videos') renderVideos();
+  if(page==='campaigns') renderCampaigns();
+  if(page==='influencers') renderInfluencers();
+}
+
+// ═══════════════════════════════
+//  MODAL HELPERS
+// ═══════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+function populateCamSelect(selId) {
+  const el=document.getElementById(selId);
+  el.innerHTML='<option value="">No campaign</option>'+DB.campaigns.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+function populateInfSelect(selId) {
+  const el=document.getElementById(selId);
+  el.innerHTML='<option value="">No influencer</option>'+DB.influencers.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+}
+
+// thumb preview
+function previewThumb(inp) {
+  if(!inp.files[0]) return;
+  const r=new FileReader(); r.onload=e=>{
+    const img=document.getElementById('thumb-preview');
+    const ph=document.getElementById('thumb-placeholder');
+    img.src=e.target.result; img.style.display='block'; ph.style.display='none';
+  }; r.readAsDataURL(inp.files[0]);
+}
+
+let editingVideoId = null;
+
+// ═══════════════════════════════
+//  VIDEO MODAL
+// ═══════════════════════════════
+function openVideoModal() {
+  editingVideoId = null;
+  document.getElementById('video-modal-title').textContent = 'Upload Video';
+  document.getElementById('video-save-btn').textContent = 'Upload Video';
+  ['v-title','v-url','v-dur','v-views','v-likes','v-comments','v-shares','v-watch','v-rev'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('v-platform').value='';
+  document.getElementById('v-date').value='';
+  document.getElementById('thumb-preview').style.display='none';
+  document.getElementById('thumb-placeholder').style.display='block';
+  populateCamSelect('v-campaign'); populateInfSelect('v-influencer');
+  document.getElementById('modal-video').classList.add('open');
+}
+
+function saveVideo() {
+  const title = document.getElementById('v-title').value.trim();
+  const platform = document.getElementById('v-platform').value;
+  if(!title||!platform) { toast('Title & platform required','error'); return; }
+
+  const camId=document.getElementById('v-campaign').value;
+  const infId=document.getElementById('v-influencer').value;
+  const cam=DB.campaigns.find(c=>c.id===camId);
+  const inf=DB.influencers.find(i=>i.id===infId);
+
+  // get thumb
+  const thumbImg=document.getElementById('thumb-preview');
+  const thumb = thumbImg.style.display!=='none' ? thumbImg.src : '';
+
+  const vid = {
+    id: uid(), title, platform,
+    url: document.getElementById('v-url').value,
+    duration: document.getElementById('v-dur').value,
+    date: document.getElementById('v-date').value,
+    campaignId: camId, campaignName: cam?cam.name:'',
+    influencerId: infId, influencerName: inf?inf.name:'',
+    views: Number(document.getElementById('v-views').value)||0,
+    likes: Number(document.getElementById('v-likes').value)||0,
+    comments: Number(document.getElementById('v-comments').value)||0,
+    shares: Number(document.getElementById('v-shares').value)||0,
+    watchtime: Number(document.getElementById('v-watch').value)||0,
+    revenue: Number(document.getElementById('v-rev').value)||0,
+    thumb, addedAt: new Date().toISOString()
+  };
+
+  DB.videos.unshift(vid);
+  persist(); closeModal('modal-video'); renderHome(); renderVideos();
+  toast('Video uploaded ✓');
+
+  // Submit to backend
+  submitVideoToBackend(vid);
+}
+
+// ✅ Send video to backend
+async function submitVideoToBackend(video) {
+  try {
+    const response = await fetch("http://localhost:5000/api/videos", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        title: video.title,
+        platform: video.platform,
+        views: video.views,
+        likes: video.likes,
+        comments: video.comments,
+        shares: video.shares,
+        watch_time: video.watchtime,
+        revenue: video.revenue,
+        campaign_id: video.campaignId || null,
+        influencer_id: video.influencerId || null
+      })
+    });
+
+    const data = await response.json();
+    console.log("✅ Video synced:", data);
+  } catch (error) {
+    console.error("❌ Failed to sync video:", error);
+  }
+}
+
+// ✅ Fetch videos from backend
+async function fetchVideosFromBackend() {
+  try {
+    const response = await fetch("http://localhost:5000/api/videos");
+    const data = await response.json();
+
+    DB.videos = data;
+
+    renderHome();
+    renderVideos();
+
+    console.log("📡 Videos loaded from backend");
+  } catch (error) {
+    console.error("❌ Failed to fetch videos:", error);
+  }
+}
+
+// ═══════════════════════════════
+//  EDIT VIDEO
+// ═══════════════════════════════
+function openEditModal(id) {
+  const v = DB.videos.find(x=>x.id===id);
+  if(!v) return;
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-sub').textContent = v.title;
+  document.getElementById('e-title').value = v.title;
+  document.getElementById('e-platform').value = v.platform;
+  document.getElementById('e-views').value = v.views;
+  document.getElementById('e-likes').value = v.likes;
+  document.getElementById('e-comments').value = v.comments;
+  document.getElementById('e-shares').value = v.shares;
+  document.getElementById('e-watch').value = v.watchtime;
+  document.getElementById('e-rev').value = v.revenue;
+  populateCamSelect('e-campaign'); populateInfSelect('e-influencer');
+  document.getElementById('e-campaign').value = v.campaignId||'';
+  document.getElementById('e-influencer').value = v.influencerId||'';
+  document.getElementById('modal-edit').classList.add('open');
+}
+
+function updateVideo() {
+  const id = document.getElementById('edit-id').value;
+  const idx = DB.videos.findIndex(x=>x.id===id);
+  if(idx<0) return;
+  const camId=document.getElementById('e-campaign').value;
+  const infId=document.getElementById('e-influencer').value;
+  const cam=DB.campaigns.find(c=>c.id===camId);
+  const inf=DB.influencers.find(i=>i.id===infId);
+  Object.assign(DB.videos[idx], {
+    title: document.getElementById('e-title').value,
+    platform: document.getElementById('e-platform').value,
+    views: Number(document.getElementById('e-views').value)||0,
+    likes: Number(document.getElementById('e-likes').value)||0,
+    comments: Number(document.getElementById('e-comments').value)||0,
+    shares: Number(document.getElementById('e-shares').value)||0,
+    watchtime: Number(document.getElementById('e-watch').value)||0,
+    revenue: Number(document.getElementById('e-rev').value)||0,
+    campaignId: camId, campaignName: cam?cam.name:'',
+    influencerId: infId, influencerName: inf?inf.name:''
+  });
+  persist(); closeModal('modal-edit'); renderHome(); renderVideos();
+  toast('Video updated ✓');
+
+  // Submit updated video to backend
+  submitVideoToBackend(DB.videos[idx]);
+}
+
+function deleteVideo(id) {
+  if(!confirm('Delete this video?')) return;
+  DB.videos = DB.videos.filter(v=>v.id!==id);
+  persist(); renderHome(); renderVideos(); toast('Deleted');
+}
+
+// ═══════════════════════════════
+//  RENDER HOME
+// ═══════════════════════════════
+function setPlatFilter(f, el) {
+  homeFilter = f;
+  document.querySelectorAll('#page-home .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderHome();
+}
+
+function renderHome() {
+  // stats
+  const totalViews = DB.videos.reduce((s,v)=>s+(v.views||0),0);
+  const totalLikes = DB.videos.reduce((s,v)=>s+(v.likes||0),0);
+  const avgEng = DB.videos.length ? (DB.videos.reduce((s,v)=>s+eng(v),0)/DB.videos.length).toFixed(1) : '0';
+  document.getElementById('s-videos').textContent = DB.videos.length;
+  document.getElementById('s-videos-d').textContent = [...new Set(DB.videos.map(v=>v.platform))].join(', ') || 'no videos yet';
+  document.getElementById('s-views').textContent = fmt(totalViews);
+  document.getElementById('s-likes').textContent = fmt(totalLikes);
+  document.getElementById('s-eng').textContent = avgEng + '%';
+
+  const q = (document.getElementById('home-search')?.value||'').toLowerCase();
+  let vids = DB.videos;
+  if(homeFilter!=='all') vids=vids.filter(v=>v.platform===homeFilter);
+  if(q) vids=vids.filter(v=>v.title.toLowerCase().includes(q));
+
+  const grid = document.getElementById('home-grid');
+  if(!vids.length) {
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🎬</div><div class="empty-text">No videos yet</div><div class="empty-sub">Click "+ Upload Video" to add your first video</div></div>`;
+    return;
+  }
+
+  grid.innerHTML = vids.map(v => {
+    const thumbBg = v.thumb ? `background-image:url('${v.thumb}');background-size:cover;background-position:center;` : '';
+    const engVal = eng(v);
+    const camLink = v.campaignName ? `<span style="color:var(--accent-dark)">${v.campaignName}</span>` : '<span style="color:var(--muted)">No campaign</span>';
+    return `
+    <div class="video-card">
+      <div class="video-thumb" style="${thumbBg}">
+        ${!v.thumb?'<div class="video-play-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>':''}
+        <span class="video-platform-tag ${platClass(v.platform)}">${v.platform}</span>
+        ${v.duration?`<span class="video-duration">${v.duration}</span>`:''}
+      </div>
+      <div class="video-info">
+        <div class="video-title">${v.title}</div>
+        <div class="video-meta">${camLink} · ${v.influencerName||'No influencer'} · ${v.date||'—'}</div>
+        <div class="video-stats">
+          <div class="video-stat views">
+            <div class="video-stat-val">${fmt(v.views)}</div>
+            <div class="video-stat-label">Views</div>
+          </div>
+          <div class="video-stat likes">
+            <div class="video-stat-val">${fmt(v.likes)}</div>
+            <div class="video-stat-label">Likes</div>
+          </div>
+          <div class="video-stat eng">
+            <div class="video-stat-val">${engVal}%</div>
+            <div class="video-stat-label">Eng.</div>
+          </div>
+        </div>
+        <div class="video-actions">
+          <button class="btn btn-ghost btn-sm" style="flex:1" onclick="openEditModal('${v.id}')">✏ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteVideo('${v.id}')">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════
+//  RENDER VIDEOS TABLE
+// ═══════════════════════════════
+function setVidFilter(f,el) {
+  vidFilter=f;
+  document.querySelectorAll('#page-videos .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); renderVideos();
+}
+function renderVideos() {
+  const q=(document.getElementById('vid-search')?.value||'').toLowerCase();
+  let vids=DB.videos;
+  if(vidFilter!=='all') vids=vids.filter(v=>v.platform===vidFilter);
+  if(q) vids=vids.filter(v=>v.title.toLowerCase().includes(q));
+  const tbody=document.getElementById('vid-tbody');
+  if(!vids.length) {
+    tbody.innerHTML=`<tr><td colspan="11"><div class="empty"><div class="empty-icon">🎬</div><div class="empty-text">No videos</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=vids.map(v=>`
+    <tr>
+      <td><div style="font-weight:700;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.title}</div></td>
+      <td><span class="badge ${v.platform==='YouTube'?'badge-red':v.platform==='Instagram'?'badge-red':v.platform==='TikTok'?'badge-gray':'badge-blue'}">${v.platform}</span></td>
+      <td>${v.influencerName||'<span style="color:var(--muted)">—</span>'}</td>
+      <td>${v.campaignName||'<span style="color:var(--muted)">—</span>'}</td>
+      <td style="color:var(--blue);font-weight:700">${fmt(v.views)}</td>
+      <td style="color:var(--red);font-weight:700">${fmt(v.likes)}</td>
+      <td>${fmt(v.comments)}</td>
+      <td style="color:var(--accent-dark);font-weight:700">${eng(v)}%</td>
+      <td>${v.revenue?fmtMoney(v.revenue):'—'}</td>
+      <td style="color:var(--muted);font-size:12px">${v.date||'—'}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn-icon" onclick="openEditModal('${v.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="btn-icon" style="border-color:rgba(239,68,68,0.3);color:var(--red)" onclick="deleteVideo('${v.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════
+//  CAMPAIGNS
+// ═══════════════════════════════
+function openCamModal() {
+  ['c-name','c-brand','c-budget','c-spent','c-rev','c-start','c-end'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('c-status').value='Active';
+  document.getElementById('cam-modal-title').textContent='New Campaign';
+  document.getElementById('cam-save-btn').textContent='Create Campaign';
+  document.getElementById('modal-campaign').classList.add('open');
+}
+function saveCampaign() {
+  const name=document.getElementById('c-name').value.trim();
+  const brand=document.getElementById('c-brand').value.trim();
+  if(!name||!brand) { toast('Name & brand required','error'); return; }
+  const budget=Number(document.getElementById('c-budget').value)||0;
+  const spent=Number(document.getElementById('c-spent').value)||0;
+  const revenue=Number(document.getElementById('c-rev').value)||0;
+  const roi=spent>0?Math.round(((revenue-spent)/spent)*100):0;
+  DB.campaigns.push({ id:uid(), name, brand,
+    status:document.getElementById('c-status').value,
+    budget, spent, revenue, roi,
+    start:document.getElementById('c-start').value,
+    end:document.getElementById('c-end').value,
+    addedAt:new Date().toISOString()
+  });
+  persist(); closeModal('modal-campaign'); renderCampaigns(); toast('Campaign created ✓');
+}
+function deleteCampaign(id) {
+  if(!confirm('Delete this campaign?')) return;
+  DB.campaigns=DB.campaigns.filter(c=>c.id!==id);
+  persist(); renderCampaigns(); toast('Deleted');
+}
+function setCamFilter(f,el) {
+  camFilter=f;
+  document.querySelectorAll('#page-campaigns .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); renderCampaigns();
+}
+function renderCampaigns() {
+  let cams=DB.campaigns;
+  if(camFilter!=='all') cams=cams.filter(c=>c.status===camFilter);
+  const tbody=document.getElementById('cam-tbody');
+  if(!cams.length) {
+    tbody.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="empty-icon">📊</div><div class="empty-text">No campaigns</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=cams.map(c=>{
+    const prog=c.budget>0?Math.min(100,Math.round(c.spent/c.budget*100)):0;
+    return `<tr>
+      <td><div style="font-weight:700">${c.name}</div></td>
+      <td>${c.brand}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td>${fmtMoney(c.budget)}</td>
+      <td>${fmtMoney(c.spent)}</td>
+      <td style="color:var(--accent-dark);font-weight:700">${fmtMoney(c.revenue)}</td>
+      <td><span style="color:${c.roi>=0?'var(--accent-dark)':'var(--red)'};font-weight:700">${c.roi}%</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="progress"><div class="progress-fill" style="width:${prog}%"></div></div>
+          <span style="font-size:11px;color:var(--muted)">${prog}%</span>
+        </div>
+      </td>
+      <td><button class="btn-icon" style="border-color:rgba(239,68,68,0.3);color:var(--red)" onclick="deleteCampaign('${c.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════
+//  INFLUENCERS
+// ═══════════════════════════════
+function openInfModal() {
+  ['i-name','i-handle','i-followers','i-avgviews','i-eng','i-rev','i-niche','i-cams'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('i-platform').value='';
+  document.getElementById('i-status').value='Active';
+  document.getElementById('modal-influencer').classList.add('open');
+}
+function saveInfluencer() {
+  const name=document.getElementById('i-name').value.trim();
+  const platform=document.getElementById('i-platform').value;
+  if(!name||!platform) { toast('Name & platform required','error'); return; }
+  DB.influencers.push({ id:uid(), name, platform,
+    handle:document.getElementById('i-handle').value,
+    followers:Number(document.getElementById('i-followers').value)||0,
+    avgViews:Number(document.getElementById('i-avgviews').value)||0,
+    engagement:Number(document.getElementById('i-eng').value)||0,
+    revenue:Number(document.getElementById('i-rev').value)||0,
+    niche:document.getElementById('i-niche').value,
+    status:document.getElementById('i-status').value,
+    campaigns:Number(document.getElementById('i-cams').value)||0,
+    addedAt:new Date().toISOString()
+  });
+  persist(); closeModal('modal-influencer'); renderInfluencers(); toast('Influencer added ✓');
+}
+function deleteInfluencer(id) {
+  if(!confirm('Remove influencer?')) return;
+  DB.influencers=DB.influencers.filter(i=>i.id!==id);
+  persist(); renderInfluencers(); toast('Deleted');
+}
+function setInfFilter(f,el) {
+  infFilter=f;
+  document.querySelectorAll('#page-influencers .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); renderInfluencers();
+}
+function renderInfluencers() {
+  let infs=DB.influencers;
+  if(infFilter!=='all') infs=infs.filter(i=>i.platform===infFilter);
+  const grid=document.getElementById('inf-grid');
+  if(!infs.length) {
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-icon">👥</div><div class="empty-text">No influencers yet</div><div class="empty-sub">Click "+ Add Influencer" to get started</div></div>`;
+    return;
+  }
+  const platColors={'YouTube':'#ff0000','Instagram':'#e1306c','TikTok':'#010101','Twitter':'#1da1f2','Facebook':'#1877f2'};
+  grid.innerHTML=infs.map(i=>{
+    const initials=i.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+    const color=platColors[i.platform]||'#6b7280';
+    return `<div class="inf-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
+        <div class="inf-avatar" style="background:linear-gradient(135deg,${color}88,${color})">${initials}</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${statusBadge(i.status)}
+          <button class="btn-icon" style="border-color:rgba(239,68,68,0.3);color:var(--red);width:26px;height:26px" onclick="deleteInfluencer('${i.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg></button>
+        </div>
+      </div>
+      <div class="inf-name">${i.name}</div>
+      <div class="inf-handle" style="margin-bottom:4px">${i.handle||''}</div>
+      <span class="badge badge-gray" style="margin-bottom:10px;font-size:10px">${i.platform}${i.niche?` · ${i.niche}`:''}</span>
+      <div class="inf-stats">
+        <div class="inf-stat">
+          <div class="inf-stat-val" style="color:var(--blue)">${fmt(i.followers)}</div>
+          <div class="inf-stat-label">Followers</div>
+        </div>
+        <div class="inf-stat">
+          <div class="inf-stat-val" style="color:var(--accent-dark)">${i.engagement}%</div>
+          <div class="inf-stat-label">Engagement</div>
+        </div>
+        <div class="inf-stat">
+          <div class="inf-stat-val">${fmt(i.avgViews)}</div>
+          <div class="inf-stat-label">Avg Views</div>
+        </div>
+        <div class="inf-stat">
+          <div class="inf-stat-val" style="color:var(--accent-dark)">${fmtMoney(i.revenue)}</div>
+          <div class="inf-stat-label">Revenue</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════
+//  INIT
+// ═══════════════════════════════
+load();
+fetchVideosFromBackend();
+renderHome();
+// set topbar action for default home page
+document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-primary" onclick="openVideoModal()">+ Upload Video</button>`;
+</script>
+<script>
+async function submitVideo() {
+  const data = {
+    title: document.getElementById("title").value,
+    platform: document.getElementById("platform").value,
+    views: Number(document.getElementById("views").value),
+    likes: Number(document.getElementById("likes").value),
+    comments: Number(document.getElementById("comments").value),
+    shares: Number(document.getElementById("shares").value),
+    watch_time: Number(document.getElementById("watch_time").value),
+    revenue: Number(document.getElementById("revenue").value),
+    campaign_id: Number(document.getElementById("campaign_id").value),
+    influencer_id: Number(document.getElementById("influencer_id").value)
+  };
+
+  await fetch("http://localhost:5000/api/videos", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  alert("✅ Data sent to SSA!");
+}
+</script>
+</body>
+</html>
